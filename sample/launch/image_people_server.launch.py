@@ -27,38 +27,17 @@ import os
 import sys
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
 
 # Add the launch directory to Python path to import helper
 launch_dir = os.path.dirname(os.path.abspath(__file__))
 if launch_dir not in sys.path:
     sys.path.insert(0, launch_dir)
 
-import launch_helpers  # noqa: E402  # pylint: disable=wrong-import-position
+import launch_helpers
 
 
 def generate_launch_description():
     """Generate launch description for image people analytics service."""
-
-    # Resolve YAML configuration paths
-    resolved_yaml = launch_helpers.resolve_yaml_paths('image_people_server.yaml')
-
-    return LaunchDescription([
-        # Declare launch argument for YAML configuration
-        DeclareLaunchArgument(
-            name='yaml_path',
-            default_value=resolved_yaml,
-            description='Path to YAML configuration file for the OpenVINO service'
-        ),
-
-        # OpenVINO image people analytics service node
-        Node(
-            package='openvino_node',
-            executable='image_people_server',
-            name='image_people_server',
-            arguments=['-config', LaunchConfiguration('yaml_path')],
-            output='screen'
-        ),
-    ])
+    return LaunchDescription(launch_helpers.node_actions(
+        'image_people_server', 'image_people_server',
+        launch_helpers.resolve_yaml_paths('image_people_server.yaml')))

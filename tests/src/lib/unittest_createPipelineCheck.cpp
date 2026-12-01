@@ -128,7 +128,8 @@ TEST(UnitTestCheckPipeline, testCreatePipelineYolo26)
 TEST(UnitTestCheckPipeline, testNpuRunsTopKOnCpu)
 {
   Params::ParamManager::getInstance().parse(getConfigPath("pipeline_segmentation_test.yaml"));
-  const auto infer = Params::ParamManager::getInstance().getPipelines().at(0).infers.at(0);
+  // ParamManager appends the pipelines of every parsed file.
+  const auto infer = Params::ParamManager::getInstance().getPipelines().back().infers.at(0);
 
   Models::ObjectSegmentationModel model(infer.label, infer.model, infer.batch);
   model.modelInit();

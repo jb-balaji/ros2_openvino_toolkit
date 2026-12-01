@@ -15,30 +15,18 @@
 """Launch face detection and rviz."""
 
 import os
+import sys
 
-from ament_index_python.packages import get_package_share_directory
-import launch
-from launch import LaunchDescription
-from launch.substitutions import LaunchConfiguration
-import launch_ros.actions
+# Add the launch directory to Python path to import helper
+launch_dir = os.path.dirname(os.path.abspath(__file__))
+if launch_dir not in sys.path:
+    sys.path.insert(0, launch_dir)
+
+import launch_helpers
 
 
 def generate_launch_description():
     """Generate the launch description of the CI pipeline."""
-    default_yaml = os.path.join(get_package_share_directory('openvino_node'), 'param',
-                                'pipeline_person_attributes_ci.yaml')
-    return LaunchDescription([
-        launch.actions.DeclareLaunchArgument(name='yaml_path', default_value=default_yaml),
-        # Openvino detection
-        launch_ros.actions.Node(
-            package='openvino_node',
-            executable='pipeline_with_params',
-            arguments=['-config', LaunchConfiguration('yaml_path')],
-            remappings=[
-                ('/openvino_toolkit/object/detected_objects',
-                 '/ros2_openvino_toolkit/detected_objects'),
-                ('/openvino_toolkit/object/person_attributes',
-                 '/ros2_openvino_toolkit/person_attributes'),
-                ('/openvino_toolkit/object/images', '/ros2_openvino_toolkit/image_rviz')],
-            output='screen'),
-    ])
+    return launch_helpers.pipeline_launch_description(
+        'pipeline_person_attributes_ci.yaml', 'object', ['detected_objects', 'person_attributes'],
+        default_viewer='none')

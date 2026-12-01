@@ -1,0 +1,10 @@
+# Copyright (C) 2026 Intel Corporation
+#
+# SPDX-License-Identifier: Apache-2.0
+
+[MASTER]
+jobs=0
+
+[MESSAGES CONTROL]
+# The linter image has no ROS 2 packages; launch files extend sys.path before importing their helpers.
+disable=import-error,wrong-import-position
