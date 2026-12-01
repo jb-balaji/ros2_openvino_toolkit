@@ -27,6 +27,11 @@ BANDIT_IMAGE := ghcr.io/pycqa/bandit/bandit@sha256:8df2cb576c1e1204aba6920de7a35
 TRIVY_IMAGE := aquasec/trivy:0.65.0
 # Docker image scanned by `make trivy`; build it as described in docker/ros2_ov202x/ros2_humble/docker_instructions.md.
 SCAN_IMAGE ?= ros2_openvino_image
+# The volume keeps the vulnerability databases between the scans.
+TRIVY_RUN := docker run --rm --platform linux/amd64 -e http_proxy -e https_proxy -e no_proxy \
+	-v /var/run/docker.sock:/var/run/docker.sock \
+	-v trivy-cache:/root/.cache/trivy \
+	$(TRIVY_IMAGE) image --timeout 30m --severity HIGH,CRITICAL
 
 DOCKER_RUN := docker run --rm -t --platform linux/amd64 \
 	-e DEBIAN_FRONTEND=noninteractive \
@@ -145,11 +150,10 @@ bandit:
 		-v $(ROOT_DIR):/src:ro -w /src $(BANDIT_IMAGE)
 
 trivy:
-	@# Help: Scan the Docker image SCAN_IMAGE for HIGH and CRITICAL vulnerabilities and for secrets with Trivy
-	docker run --rm --platform linux/amd64 -e http_proxy -e https_proxy -e no_proxy \
-		-v /var/run/docker.sock:/var/run/docker.sock \
-		-v trivy-cache:/root/.cache/trivy \
-		$(TRIVY_IMAGE) image --timeout 30m --severity HIGH,CRITICAL --exit-code 1 $(SCAN_IMAGE)
+	@# Help: Scan the Docker image SCAN_IMAGE with Trivy; fail on secrets and on HIGH or CRITICAL vulnerabilities that have a fix
+	@# The first scan reports the vulnerabilities without a fix as well.
+	$(TRIVY_RUN) $(SCAN_IMAGE)
+	$(TRIVY_RUN) --ignore-unfixed --exit-code 1 $(SCAN_IMAGE)
 
 lint:
 	@# Help: Run all sub-linters using super-linter

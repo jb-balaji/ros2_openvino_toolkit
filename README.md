@@ -396,7 +396,15 @@ ros2 launch openvino_node pipeline_image.launch.py device:=CPU
 ```
 * `GPU` needs a driver in the container that supports the GPU of the host. The `intel-opencl-icd` package of Ubuntu 22.04 is installed for that purpose.
   It does not support recent GPUs such as the one of Intel Core Ultra processors (OpenVINO then reports `no supported devices found`); see the [OpenVINO GPU configuration](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-gpu.html) for newer drivers.
-* `NPU` needs the [Intel NPU driver](https://github.com/intel/linux-npu-driver) inside the container. It is not installed by these targets.
+* `NPU` needs the [Intel NPU driver](https://github.com/intel/linux-npu-driver) inside the container. It is not installed by default.
+* To use other drivers, put their `.deb` files in a directory and pass it with `DRIVER_DEBS`. `make test-functional` then installs them instead of the driver of the distribution, for example `make test-functional DEVICE=NPU DRIVER_DEBS=~/npu-driver`.
+
+### Security Scans
+
+|Target|Purpose|
+|-----------------------|--------------------------------|
+|`make bandit`|Scans the Python files with [Bandit](https://bandit.readthedocs.io/).|
+|`make trivy`|Scans the Docker image `ros2_openvino_image` (see the [Docker instructions](./docker/ros2_ov202x/ros2_humble/docker_instructions.md)) with [Trivy](https://trivy.dev/); select another image with `SCAN_IMAGE=<image>`. All `HIGH` and `CRITICAL` vulnerabilities are reported. The target fails on secrets and on vulnerabilities that have a fix.|
 
 ## Reference
 * Open_model_zoo: Refer to the OpenVINO document for [open_model_zoo](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3) for detailed model structure and demo samples.
