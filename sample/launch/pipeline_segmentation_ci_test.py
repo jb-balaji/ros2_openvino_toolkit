@@ -17,23 +17,21 @@
 import os
 
 from ament_index_python.packages import get_package_share_directory
+import launch
 from launch import LaunchDescription
+from launch.substitutions import LaunchConfiguration
 import launch_ros.actions
 
-from launch.substitutions import LaunchConfiguration, PythonExpression
-import launch
 
 def generate_launch_description():
-    #default_yaml = os.path.join(get_package_share_directory('openvino_node'), 'param',
-                                #'pipeline_segmentation.yaml')
-    default_rviz = os.path.join(get_package_share_directory('openvino_node'), 'launch',
-                                'rviz/default.rviz')
+    """Generate the launch description of the CI pipeline."""
+    default_yaml = os.path.join(get_package_share_directory('openvino_node'), 'param',
+                                'pipeline_segmentation_ci.yaml')
     return LaunchDescription([
-    	launch.actions.DeclareLaunchArgument(name='yaml_path', default_value =
-                                             os.path.join(get_package_share_directory('openvino_node'), 'param','pipeline_segmentation_ci.yaml')),
+        launch.actions.DeclareLaunchArgument(name='yaml_path', default_value=default_yaml),
         # Realsense
         # NOTE: Split realsense_node launching from OpenVINO package, which
-		# will be launched by RDK launching file or manually.
+        # will be launched by RDK launching file or manually.
 
         # Openvino detection
         launch_ros.actions.Node(
@@ -46,10 +44,4 @@ def generate_launch_description():
                  '/ros2_openvino_toolkit/segmented_objects'),
                 ('/openvino_toolkit/segmentation/images', '/ros2_openvino_toolkit/image_rviz')],
             output='screen'),
-
-        # Rviz
-        #launch_ros.actions.Node(
-            #package='rviz2',
-            #executable='rviz2', output='screen',
-            #arguments=['--display-config', default_rviz]),
     ])

@@ -20,7 +20,7 @@ HOST_UID := $(shell id -u)
 HOST_GID := $(shell id -g)
 
 # OpenVINO release used by the colcon targets; keep in sync with */debian/control.
-OPENVINO_VERSION := 2026.4.1
+OPENVINO_VERSION := 2026.5.0
 
 DOCKER_RUN := docker run --rm -t --platform linux/amd64 \
 	-e DEBIAN_FRONTEND=noninteractive \
@@ -28,6 +28,9 @@ DOCKER_RUN := docker run --rm -t --platform linux/amd64 \
 
 # Inference device of `make test-functional`, for example CPU, GPU or AUTO.
 DEVICE ?= CPU
+# Directory with the .deb files of GPU / NPU drivers for `make test-functional`, instead of those of the distribution.
+DRIVER_DEBS ?=
+DRIVER_DEBS_DIR := $(if $(DRIVER_DEBS),$(abspath $(DRIVER_DEBS)))
 # APT packages added by `make shell`: the GPU driver of the distribution and an image viewer.
 SHELL_PACKAGES ?= intel-opencl-icd ros-$(ROS_DISTRO)-rqt-image-view
 # Model cache, GPU (/dev/dri) and NPU (/dev/accel) for the containers that run pipelines.
@@ -113,9 +116,10 @@ test-functional:
 	$(DOCKER_RUN) $(DOCKER_RUNTIME_ARGS) \
 		-v $(ROOT_DIR):/src:ro \
 		-v $(DIST_DIR):/dist:ro \
+		$(if $(DRIVER_DEBS_DIR),-v $(DRIVER_DEBS_DIR):/drivers:ro) \
 		-e DEVICE='$(DEVICE)' -e HOST_UID=$(HOST_UID) -e HOST_GID=$(HOST_GID) \
 		$(DOCKER_IMAGE) /src/script/packaging/test_functional.sh \
-		$(if $(findstring GPU,$(DEVICE)),intel-opencl-icd)
+		$(if $(DRIVER_DEBS_DIR),$(patsubst $(DRIVER_DEBS_DIR)/%,/drivers/%,$(wildcard $(DRIVER_DEBS_DIR)/*.deb)),$(if $(findstring GPU,$(DEVICE)),intel-opencl-icd))
 
 shell:
 	@# Help: Open a shell in a container with the Debian packages from dist/ installed, for manual tests

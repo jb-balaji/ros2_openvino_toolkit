@@ -5,7 +5,7 @@ This repository contains a Dockerfile for building a Docker image with ROS2 and 
 ## Features
 
 - ROS2 Humble Desktop
-- OpenVINO Toolkit version 2026.4.1
+- OpenVINO Toolkit version 2026.5.0
 - RealSense ROS camera node (`realsense2_camera`), used with `camera:=realsense`
 - User setup with `sudo` privileges
   
@@ -16,7 +16,7 @@ This repository contains a Dockerfile for building a Docker image with ROS2 and 
 
 ## Building the Docker Image
   
-To build the Docker image, use the following command. The image installs OpenVINO `2026.4.1`.
+To build the Docker image, use the following command. The image installs OpenVINO `2026.5.0`.
 
 ```bash
 docker build -t  ros2_openvino_image  .
@@ -31,7 +31,7 @@ docker build --build-arg  "HTTP_PROXY=http://<your-proxy.com>:<your-port>" -t  r
 ```
 ## Download the Models
 Run the setup script inside the container (see [Running the Docker Container](#running-the-docker-container)). It stores the models in `$OPENVINO_TOOLKIT_DIR/models`, or in `~/.local/share/openvino_toolkit/models` when the variable is not set.
-It downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and the YOLO26 models (see the [YOLO26 tutorial](../../../doc/quick_start/tutorial_for_yolo26.md)). `--all` also converts Mask R-CNN.
+It downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and the YOLO26 models (see the [YOLO26 tutorial](../../../doc/quick_start/tutorial_for_yolo26.md)).
 
 ```bash
 source /home/ubuntu/ros2_ws/install/setup.bash

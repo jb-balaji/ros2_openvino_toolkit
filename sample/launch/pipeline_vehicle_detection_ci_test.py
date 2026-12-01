@@ -17,20 +17,18 @@
 import os
 
 from ament_index_python.packages import get_package_share_directory
+import launch
 from launch import LaunchDescription
+from launch.substitutions import LaunchConfiguration
 import launch_ros.actions
 
-from launch.substitutions import LaunchConfiguration, PythonExpression
-import launch
 
 def generate_launch_description():
-    #default_yaml = os.path.join(get_package_share_directory('openvino_node'), 'param',
-                                #'pipeline_vehicle_detection.yaml')
-    default_rviz = os.path.join(get_package_share_directory('openvino_node'), 'launch',
-                                'rviz/default.rviz')
+    """Generate the launch description of the CI pipeline."""
+    default_yaml = os.path.join(get_package_share_directory('openvino_node'), 'param',
+                                'pipeline_vehicle_detection_ci.yaml')
     return LaunchDescription([
-    	launch.actions.DeclareLaunchArgument(name='yaml_path', default_value =
-                                             os.path.join(get_package_share_directory('openvino_node'), 'param','pipeline_vehicle_detection_ci.yaml')),
+        launch.actions.DeclareLaunchArgument(name='yaml_path', default_value=default_yaml),
         # Openvino detection
         launch_ros.actions.Node(
             package='openvino_node',
@@ -43,10 +41,4 @@ def generate_launch_description():
                  '/ros2_openvino_toolkit/detected_vehicles_attribs'),
                 ('/openvino_toolkit/object/images', '/ros2_openvino_toolkit/image_rviz')],
             output='screen'),
-
-        # Rviz
-        #launch_ros.actions.Node(
-            #package='rviz2',
-            #executable='rviz2', output='screen',
-            #arguments=['--display-config', default_rviz]),
     ])

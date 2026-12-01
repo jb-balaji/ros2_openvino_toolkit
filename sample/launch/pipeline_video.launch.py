@@ -30,6 +30,7 @@ Topics published:
 
 import os
 import sys
+import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -43,7 +44,7 @@ launch_dir = os.path.dirname(os.path.abspath(__file__))
 if launch_dir not in sys.path:
     sys.path.insert(0, launch_dir)
 
-import launch_helpers
+import launch_helpers  # noqa: E402  # pylint: disable=wrong-import-position
 
 
 def generate_launch_description():
@@ -66,20 +67,16 @@ def generate_launch_description():
             # Expand ~ to home directory
             expanded_path = os.path.expanduser(video_path_value)
             # Read the resolved YAML
-            with open(resolved_yaml, 'r') as f:
+            with open(resolved_yaml, 'r', encoding='utf-8') as f:
                 yaml_content = f.read()
             # Replace the placeholder
             yaml_content = yaml_content.replace('to/be/set/video_path', expanded_path)
             # Write to a new temporary file
-            import tempfile
             temp_fd, temp_path = tempfile.mkstemp(suffix='.yaml', prefix='pipeline_video_')
-            with os.fdopen(temp_fd, 'w') as f:
+            with os.fdopen(temp_fd, 'w', encoding='utf-8') as f:
                 f.write(yaml_content)
             return temp_path
         return resolved_yaml
-
-    from launch.substitutions import LaunchConfiguration
-    from launch.actions import OpaqueFunction
 
     def launch_openvino_node(context):
         yaml_path = replace_video_path(context)
@@ -167,7 +164,8 @@ def generate_launch_description():
             period=LaunchConfiguration('viewer_delay'),
             actions=[
                 ExecuteProcess(
-                    cmd=['rqt', '--standalone', 'rqt_image_view', '--args', LaunchConfiguration('image_topic')],
+                    cmd=['rqt', '--standalone', 'rqt_image_view', '--args',
+                         LaunchConfiguration('image_topic')],
                     output='screen',
                     shell=False,
                     condition=IfCondition(
